@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Recommendations for {{ handle }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold">
+    Recommendations for
+    <span class="text-primary">{{ handle }}</span>
+  </h2>
+  <p class="text-muted">
+    Showing top {{ recs|length }} problems matched to your level
+  </p>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle shadow-sm rounded overflow-hidden">
+    <thead class="table-light">
+      <tr>
+        <th>Problem</th>
+        <th>Rating</th>
+        <th>Solved</th>
+        <th>Tags</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for _, row in recs.iterrows() %}
+      <tr>
+        <td>
+          <a
+            href="https://codeforces.com/problemset/problem/{{ row.contestId }}/{{ row['index'] }}"
+            target="_blank"
+            class="fw-semibold text-decoration-none"
+          >
+            {{ row.problem_id }} — {{ row.name }}
+          </a>
+        </td>
+        <td>{{ row.rating or "—" }}</td>
+        <td>{{ row.solvedCount }}</td>
+        <td>
+          {% for tag in row.tags %}
+            <span class="badge bg-secondary-subtle text-dark me-1 mb-1">
+              {{ tag }}
+            </span>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="d-flex justify-content-between mt-4">
+  <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+    ⬅ Back
+  </a>
+
+  {% if more %}
+    <a
+      href="{{ url_for('recommend', handle=handle, offset=offset+page_size) }}"
+      class="btn btn-primary"
+    >
+      Recommend More
+    </a>
+  {% endif %}
+</div>
+{% endblock %}
