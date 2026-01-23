@@ -8,19 +8,23 @@ class RecommenderEngine:
         self.df = problem_df.reset_index(drop=True)
         self.tag_cols = [c for c in self.df if c.startswith('tag_')]
         self.api = CodeforcesAPI()
-
+    #fetching the problem id that user have solved :
     def _user_profile(self, solved_ids: set) -> np.ndarray:
         vec = self.df[self.df.problem_id.isin(solved_ids)][self.tag_cols]
         profile = vec.sum(axis=0).values.astype(float)
+        #normalize the user profile :
         norm = np.linalg.norm(profile)
         return profile / norm if norm else profile
 
     def recommend(self, handle: str, interactions: pd.DataFrame,
                   top_n: int = 10, a=0.6, b=0.2, c=0.2) -> pd.DataFrame:
+        #set of the problems that user have solved :
         solved_ids = set(interactions.problem_id)
+        #wo problems jo user ne solve nahi kari hai unka df :
         candidates = self.df[~self.df.problem_id.isin(solved_ids)].copy()
         user_vec = self._user_profile(solved_ids)
 
+        #tag of the problems solved by the user :
         mat = candidates[self.tag_cols].values
         norms = np.linalg.norm(mat, axis=1)
         sims = (mat @ user_vec) / np.where(norms == 0, 1, norms) if user_vec.any() else np.zeros(len(candidates))
